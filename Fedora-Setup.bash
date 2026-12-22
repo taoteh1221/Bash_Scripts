@@ -1969,6 +1969,11 @@ if [ "$HEADLESS_SETUP_ONLY" == "no" ]; then
      
      sudo dnf install brave-origin-nightly
      
+     # Install ladybird browser
+     sudo dnf config-manager addrepo --from-repofile='https://rpm.ladybird.org/ladybird.repo'
+     
+     sudo dnf install ladybird
+     
      # Install virtualbox (from RPMfusion), Virtual Machine Manager, and associated tools
      sudo dnf install -y --skip-broken --skip-unavailable VirtualBox virt-manager virt-xml edk2-ovmf swtpm-tools spice-vdagent
 
@@ -2305,13 +2310,13 @@ sed -i "s/^#FastConnectable =/FastConnectable =/g" /etc/bluetooth/main.conf > /d
 
 sleep 3
 
-mkdir -p $HOME/Apps/Quake-Darkplaces/id1
+mkdir -p $HOME/Apps/Excluded-From-Auto-Backups/Quake-Darkplaces/id1
 
 sleep 2
 
-ln -s /usr/bin/darkplaces-quake-sdl $HOME/Apps/Quake-Darkplaces/darkplaces-quake-sdl
+ln -s /usr/bin/darkplaces-quake-sdl $HOME/Apps/Excluded-From-Auto-Backups/Quake-Darkplaces/darkplaces-quake-sdl
 
-ln -s /usr/bin/darkplaces-quake-glx $HOME/Apps/Quake-Darkplaces/darkplaces-quake-glx
+ln -s /usr/bin/darkplaces-quake-glx $HOME/Apps/Excluded-From-Auto-Backups/Quake-Darkplaces/darkplaces-quake-glx
 
 
 # Link quake's id1 directory in ~/.darkplaces
@@ -2321,7 +2326,7 @@ mkdir -p $HOME/.darkplaces
 
 sleep 1
 
-ln -s $HOME/Apps/Quake-Darkplaces/id1 $HOME/.darkplaces/id1
+ln -s $HOME/Apps/Excluded-From-Auto-Backups/Quake-Darkplaces/id1 $HOME/.darkplaces/id1
 
 fi
 
