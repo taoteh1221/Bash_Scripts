@@ -6,9 +6,9 @@
 # CONFIG - START #########################################
 
 
-# Excluded directory name (when you want backup skipped on dir[s])
-# DIRECTORY NAME ONLY, NO FORWARDSLASHES!
-EXCLUDE_DIR="Exclude-From-Auto-Backups" 
+# Name for auto-excluded directories (when you want backups skipped on dir[s])
+# SINGLE DIRECTORY NAME ONLY (NO PATHS / FORWARD SLASHES)!
+EXCLUDED_DIRS_NAME="Excluded-From-Auto-Backups" 
 
 
 # NAS backups (mounted) location
@@ -26,8 +26,8 @@ SECONDARY_DRIVE="/mnt/4tb_hdd"
 # CONFIG - END #########################################
 
 
-# dir exclude formats for rsync / gzip flags
-DIR_EXCLUDE_FORMAT=$(echo "'${EXCLUDE_DIR}'")
+# dir exclude notice for dir_mirror() / gzip_archive() functions
+DIR_EXCLUDE_NOTE=$(echo "--exclude=\"$EXCLUDED_DIRS_NAME\"")
 
 
 dir_mirror() {
@@ -35,11 +35,11 @@ dir_mirror() {
      if [ ! -z "$1" ] && [ ! -z "$2" ] && [ -d "$1" ] && [ -d "$2" ]; then
      
      echo " " > /dev/tty
-     echo "dir_mirror(): Skipping directories named ${DIR_EXCLUDE_FORMAT}" > /dev/tty
+     echo "dir_mirror(): ${DIR_EXCLUDE_NOTE} set on $1" > /dev/tty
      echo " " > /dev/tty
      
      # exclude .desktop files / .git folders / symbolic links, AND delete when target non-existent in source
-     rsync -rtvpl --exclude='*.desktop' --exclude='/.git' --exclude=${DIR_EXCLUDE_FORMAT} --no-links --delete $1 $2 > /dev/tty
+     rsync --exclude='*.desktop' --exclude='/.git' --exclude="$EXCLUDED_DIRS_NAME" --no-links --delete -rtvpl $1 $2 > /dev/tty
      
      else
      echo " " > /dev/tty
@@ -55,11 +55,11 @@ gzip_archive() {
      if [ ! -z "$1" ] && [ ! -z "$2" ] && [ -d "$1" ]; then
      
      echo " " > /dev/tty
-     echo "gzip_archive(): Skipping directories named ${DIR_EXCLUDE_FORMAT}" > /dev/tty
+     echo "gzip_archive(): ${DIR_EXCLUDE_NOTE} set on $1" > /dev/tty
      echo " " > /dev/tty
      
      # excluding .git folders
-     tar czf $2 --overwrite --exclude=".git" --exclude=${DIR_EXCLUDE_FORMAT} $1 > /dev/tty
+     tar --overwrite --exclude='.git' --exclude="$EXCLUDED_DIRS_NAME" -czf $2 $1 > /dev/tty
 
      # Pause 1 second, in case we are about to mirror any directory we archived into
      sleep 1
@@ -76,16 +76,16 @@ gzip_archive() {
 ########### A R C H I V I N G ######################################
 
 
+# Gzip APPS to BACKUPS
+gzip_archive ~/Apps ~/Backups/Apps.tar.gz
+
+
 # Gzip DEVELOPING to BACKUPS
 gzip_archive ~/Developing ~/Backups/Developing.tar.gz
 
 
 # Gzip DOCUMENTS to BACKUPS
 gzip_archive ~/Documents ~/Backups/Documents.tar.gz
-
-
-# Gzip APPS to BACKUPS
-gzip_archive ~/Apps ~/Backups/Apps.tar.gz
 
 
 ########### M I R R O R I N G ######################################
