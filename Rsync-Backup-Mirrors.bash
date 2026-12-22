@@ -6,6 +6,11 @@
 # CONFIG - START #########################################
 
 
+# Excluded directory name (when you want backup skipped on dir[s])
+# DIRECTORY NAME ONLY, NO FORWARDSLASHES!
+EXCLUDE_DIR="Exclude-From-Auto-Backups" 
+
+
 # NAS backups (mounted) location
 NAS_BACKUPS="/mnt/NAS_Private/Backups"
 
@@ -21,11 +26,21 @@ SECONDARY_DRIVE="/mnt/4tb_hdd"
 # CONFIG - END #########################################
 
 
+# dir exclude formats for rsync / gzip flags
+DIR_EXCLUDE_FORMAT=$(echo "'${EXCLUDE_DIR}'")
+
+
 dir_mirror() {
 
      if [ ! -z "$1" ] && [ ! -z "$2" ] && [ -d "$1" ] && [ -d "$2" ]; then
+     
+     echo " " > /dev/tty
+     echo "dir_mirror(): Skipping directories named ${DIR_EXCLUDE_FORMAT}" > /dev/tty
+     echo " " > /dev/tty
+     
      # exclude .desktop files / .git folders / symbolic links, AND delete when target non-existent in source
-     rsync -rtvpl --exclude='*.desktop' --exclude='/.git' --no-links --delete $1 $2 > /dev/tty
+     rsync -rtvpl --exclude='*.desktop' --exclude='/.git' --exclude=${DIR_EXCLUDE_FORMAT} --no-links --delete $1 $2 > /dev/tty
+     
      else
      echo " " > /dev/tty
      echo "SOURCE (${1}) and DESTINATION (${2}) paths MUST be included, and both must EXIST already" > /dev/tty
@@ -39,8 +54,12 @@ gzip_archive() {
 
      if [ ! -z "$1" ] && [ ! -z "$2" ] && [ -d "$1" ]; then
      
+     echo " " > /dev/tty
+     echo "gzip_archive(): Skipping directories named ${DIR_EXCLUDE_FORMAT}" > /dev/tty
+     echo " " > /dev/tty
+     
      # excluding .git folders
-     tar czf $2 --overwrite --exclude ".git" $1 > /dev/tty
+     tar czf $2 --overwrite --exclude=".git" --exclude=${DIR_EXCLUDE_FORMAT} $1 > /dev/tty
 
      # Pause 1 second, in case we are about to mirror any directory we archived into
      sleep 1
